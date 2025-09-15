@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FlatmateMatch - Sign Up</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <style>
+    :root {
+        --primary: #8CB369;
+        --primary-light: #A4C3A2;
+        --primary-dark: #5F8D4E;
+        --secondary: #EAF4DE;
+        --light: #F8F9FA;
+        --dark: #2C3E2E;
+        --gray: #6C757D;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        background-color: #f5f7f5;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: var(--dark);
+    }
+
+    .container {
+        display: flex;
+        width: 90%;
+        max-width: 1200px;
+        height: 85vh;
+        overflow: hidden;
+        border-radius: 24px;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        background-color: white;
+    }
+
+    .left-panel {
+        flex: 1;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        padding: 2rem;
+    }
+
+    .left-panel::before {
+        content: '';
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        top: -50%;
+        left: -50%;
+    }
+
+    .logo {
+        z-index: 1;
+        margin-bottom: 2rem;
+        font-size: 2.5rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+    }
+
+    .logo-icon {
+        margin-right: 10px;
+        font-size: 2.8rem;
+    }
+
+    .tagline {
+        font-size: 1.8rem;
+        text-align: center;
+        margin-bottom: 2rem;
+        font-weight: 300;
+        z-index: 1;
+    }
+
+    .right-panel {
+        flex: 1;
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+        background-color: white;
+        position: relative;
+        overflow-y: auto;
+        height: 100%;
+    }
+
+    .form-container {
+        width: 100%;
+        max-width: 400px;
+        padding: 2rem 0;
+    }
+
+    .form-title {
+        font-size: 2rem;
+        margin-bottom: 2rem;
+        color: var(--primary-dark);
+        text-align: center;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--gray);
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 12px 20px;
+        font-size: 1rem;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(140, 179, 105, 0.2);
+    }
+
+    .file-input-container {
+        position: relative;
+        width: 100%;
+        margin-bottom: 1.5rem;
+    }
+
+    .file-input-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 12px 20px;
+        background-color: #f8f9fa;
+        border: 1px dashed #ddd;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .file-input-label:hover {
+        background-color: var(--secondary);
+    }
+
+    .file-input {
+        position: absolute;
+        width: 0.1px;
+        height: 0.1px;
+        opacity: 0;
+        overflow: hidden;
+        z-index: -1;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 12px 20px;
+        font-size: 1rem;
+        font-weight: 600;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background-color: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(140, 179, 105, 0.3);
+    }
+
+    .form-footer {
+        margin-top: 2rem;
+        text-align: center;
+    }
+
+    .form-link {
+        color: var(--primary-dark);
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .form-link:hover {
+        text-decoration: underline;
+    }
+
+    @media screen and (max-width: 768px) {
+        .container {
+            flex-direction: column;
+            height: auto;
+            width: 95%;
+        }
+        .left-panel {
+            display: none;
+        }
+        .right-panel {
+            padding: 2rem 1rem;
+        }
+    }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    
+    <div class="left-panel">
+        <div class="logo">
+            <span class="logo-icon">🏠</span> FlatmateMatch
+        </div>
+        <div class="tagline">Find the perfect flatmate today!</div>
+    </div>
+
+    <div class="right-panel">
+        <div class="form-container">
+            <h2 class="form-title">Sign Up</h2>
+            <form method="POST" enctype="multipart/form-data">
+                
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input type="text" name="name" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Location</label>
+                    <input type="text" name="location" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" name="confirm_password" class="form-input" required>
+                </div>
+
+                <div class="file-input-container">
+    <label class="file-input-label">
+        Profile Photo
+        <input type="file" name="profile_photo" class="file-input" required>
+    </label>
+</div>
+
+<div class="file-input-container">
+    <label class="file-input-label">
+        Cover Photo
+        <input type="file" name="cover_photo" class="file-input" required>
+    </label>
+</div>
+
+<div class="file-input-container">
+    <label class="file-input-label">
+        Flat Photos 
+        <input type="file" name="flat_photos" class="file-input" multiple>
+    </label>
+</div>
+
+                <button type="submit" class="btn btn-primary">Register</button>
+
+            </form>
+
+            <div class="form-footer">
+                <p>Already have an account? <a href="/login" class="form-link">Login here</a></p>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

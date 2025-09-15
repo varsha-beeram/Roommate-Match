@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Flatmate Finder</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        let previousMessageCount = 0;
+        const audio = new Audio('/static/notification.mp3');
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        async function loadMessages(playSound = false) {
+            const res = await fetch('/get_messages');
+            const data = await res.json();
+            const messages = document.getElementById('chat-messages');
+            messages.innerHTML = '';
+
+            if (playSound && data.length > previousMessageCount) {
+                audio.play();
+            }
+            previousMessageCount = data.length;
+
+            data.forEach(msg => {
+                const div = document.createElement('div');
+                div.className = "flex items-center gap-2 bg-gray-100 p-2 rounded mb-2";
+                div.innerHTML = `
+                    <img src="/static/uploads/${msg.from}_profile.jpg" class="w-8 h-8 rounded-full">
+                    <div>
+                        <span class="text-sm font-semibold">${msg.from}</span><br>
+                        <span class="text-sm">${msg.text}</span>
+                    </div>
+                `;
+                messages.appendChild(div);
+            });
+
+            const msgCountDisplay = document.getElementById('msg-count');
+            if (msgCountDisplay) msgCountDisplay.innerText = `(${data.length})`;
+        }
+
+        async function sendMessage() {
+            const toUser = document.getElementById('chat-user').value;
+            const message = document.getElementById('chat-input').value;
+            await fetch('/send_message', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `to_user=${toUser}&message=${message}`
+            });
+            document.getElementById('chat-input').value = '';
+            loadMessages();
+        }
+
+        window.onload = function () {
+            loadMessages(true);
+            setInterval(() => loadMessages(true), 5000);
+        }
+
+        function toggleMenu() {
+            document.getElementById('menuDropdown').classList.toggle('hidden');
+        }
+
+        function closeMenu() {
+            document.getElementById('menuDropdown').classList.add('hidden');
+        }
+
+        document.addEventListener('click', function (e) {
+            const menu = document.getElementById('menuDropdown');
+            const button = document.querySelector('button[onclick="toggleMenu()"]');
+            if (!menu.contains(e.target) && !button.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        function openModal(imageSrc) {
+            document.getElementById("modalImage").src = imageSrc;
+            document.getElementById("photoModal").classList.remove("hidden");
+        }
+
+        function closeModal() {
+            document.getElementById("photoModal").classList.add("hidden");
+            document.getElementById("modalImage").src = "";
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            document.getElementById("photoModal").addEventListener("click", function (e) {
+                if (e.target.id === "photoModal") closeModal();
+            });
+        });
+    </script>
+</head>
+
+<body class="bg-gray-50 min-h-screen p-4 font-sans">
+
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Welcome, {{ user }}! <span id="msg-count" class="text-blue-500"></span></h1>
+        <div class="flex items-center gap-4">
+            <a href="/logout" class="text-red-600 hover:underline">Logout</a>
+
+            <!-- 3-dot dropdown -->
+            <div class="relative inline-block text-left">
+                <button onclick="toggleMenu()" class="flex items-center justify-center w-10 h-10 bg-gray-200 rounded-full hover:bg-gray-300 focus:outline-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-700" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zm6 0a2 2 0 11-4 0 2 2 0 014 0zm6 0a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                </button>
+
+                <div id="menuDropdown" class="hidden absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50">
+                    <div class="p-4 border-b">
+                        <div class="flex items-center gap-3">
+                            <img src="/static/uploads/{{ data.profile_photo }}" class="w-10 h-10 rounded-full">
+                            <div>
+                                <p class="text-sm font-semibold">{{ data.name }}</p>
+                                <p class="text-xs text-gray-500">{{ user }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="py-1">
+                        <button onclick="showSection('profile-dashboard'); closeMenu()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">My Profile</button>
+                        <button onclick="showSection('requests'); closeMenu()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">Friend Requests</button>
+                        <button onclick="showSection('chat'); closeMenu()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">Live Chat</button>
+                        <button onclick="showSection('others'); closeMenu()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">Other Profiles</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Dashboard Section -->
+    <div id="profile-dashboard" class="section bg-white rounded-lg shadow max-w-4xl mx-auto overflow-hidden relative mb-6">
+        <div class="relative">
+            <img src="/static/uploads/{{ data.cover_photo }}" class="w-full h-56 object-cover">
+            <div class="absolute left-6 -bottom-14">
+                <img src="/static/uploads/{{ data.profile_photo }}" onclick="openModal('/static/uploads/{{ data.profile_photo }}')" class="w-28 h-28 rounded-full border-4 border-white shadow-lg cursor-pointer hover:opacity-90 transition">
+            </div>
+        </div>
+
+        <div class="pt-20 px-6 pb-6">
+            <h2 class="text-2xl font-bold text-gray-800">{{ data.name }}</h2>
+            <p class="text-sm text-gray-600"><strong>Username:</strong> {{ user }}</p>
+            <p class="text-sm text-gray-600"><strong>Location:</strong> {{ data.location }}</p>
+
+            <div class="mt-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">My Flat Photos</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                    {% for photo in data.flat_photos %}
+                        <img src="/static/uploads/{{ photo }}" class="w-full h-32 object-cover rounded shadow">
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Photo Modal -->
+    <div id="photoModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 hidden">
+        <div class="relative">
+            <img id="modalImage" src="" class="max-w-[90vw] max-h-[80vh] rounded-lg shadow-xl border-4 border-white">
+            <button onclick="closeModal()" class="absolute top-2 right-2 text-white bg-gray-800 hover:bg-red-600 rounded-full p-2">✖</button>
+        </div>
+    </div>
+
+    <!-- Friend Requests -->
+    <div id="requests" class="section hidden bg-white p-6 rounded-lg shadow max-w-3xl mx-auto mb-6">
+        <h2 class="text-xl font-semibold mb-4">Friend Requests</h2>
+        {% for req in data.requests %}
+            <div class="mb-2">{{ req }} <a href="/accept_request/{{ req }}" class="text-blue-600 hover:underline">Accept</a></div>
+        {% else %}
+            <p>No new requests.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Chat -->
+    <div id="chat" class="section hidden bg-white rounded-lg shadow max-w-6xl mx-auto overflow-hidden mb-6">
+        <div class="grid grid-cols-4 h-[80vh]">
+            <div class="col-span-1 bg-gray-100 p-4 overflow-y-auto">
+                <h2 class="text-xl font-bold mb-4">Chats</h2>
+                <input type="text" placeholder="Search or start new chat" class="w-full p-2 border rounded mb-4">
+                <div class="space-y-4">
+                    {% for friend in data.friends %}
+                        <div onclick="document.getElementById('chat-user').value='{{ friend }}'; loadMessages();" class="flex items-center gap-3 p-2 rounded hover:bg-gray-200 cursor-pointer">
+                            <img src="/static/uploads/{{ users[friend].profile_photo }}" class="w-10 h-10 rounded-full">
+                            <div class="flex-1">
+                                <p class="font-semibold text-sm">{{ friend }}</p>
+                                <p class="text-xs text-gray-500">Last message preview...</p>
+                            </div>
+                            <span class="text-xs text-gray-400">10:45 AM</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-span-3 flex flex-col">
+                <div id="chat-messages" class="flex-1 p-4 space-y-2 overflow-y-auto bg-[url('/static/chat-bg.png')] bg-cover">
+                    {% for msg in messages %}
+                        {% if msg.from == user %}
+                            <div class="flex justify-end">
+                                <div class="bg-green-100 text-sm px-4 py-2 rounded-lg max-w-xs relative">
+                                    <p>{{ msg.text }} <span class="ml-1">✅</span></p>
+                                    <span class="absolute bottom-0 right-1 text-xs text-gray-500 mt-1">{{ msg.time }}</span>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="flex justify-start">
+                                <div class="bg-white text-sm px-4 py-2 rounded-lg shadow max-w-xs relative">
+                                    <p>{{ msg.text }}</p>
+                                    <span class="absolute bottom-0 right-1 text-xs text-gray-400 mt-1">{{ msg.time }}</span>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="flex items-center p-4 border-t gap-2">
+                    <input type="text" id="chat-input" placeholder="Type a message... 😊" class="flex-1 border rounded-full px-4 py-2">
+                    <button onclick="sendMessage()" class="bg-green-500 text-white rounded-full p-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5v.75..."/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <select id="chat-user" class="hidden">
+            {% for friend in data.friends %}
+                <option value="{{ friend }}">{{ friend }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Other Profiles -->
+    <div id="others" class="section hidden bg-white p-6 rounded-lg shadow max-w-4xl mx-auto">
+        <h2 class="text-xl font-semibold mb-4">Other Profiles</h2>
+        {% for username, u in users.items() %}
+            {% if username != user and username not in data.friends and username not in data.requests %}
+                <div class="border p-4 rounded mb-2 flex items-center gap-4 bg-white">
+                    <img src="/static/uploads/{{ u.profile_photo }}" class="w-16 h-16 rounded-full">
+                    <div>
+                        <p class="font-semibold">{{ u.name }}</p>
+                        <p class="text-sm text-gray-600">{{ u.location }}</p>
+                        <a href="/send_request/{{ username }}" class="text-blue-600 text-sm hover:underline">Send Friend Request</a>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FlatmateMatch - Lifestyle Preferences</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --primary: #8CB369;
+      --primary-dark: #5F8D4E;
+      --secondary: #EAF4DE;
+      --light: #F8F9FA;
+      --dark: #2C3E2E;
+      --gray: #6C757D;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f5f7f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--dark);
+    }
+
+    .container {
+      display: flex;
+      width: 90%;
+      max-width: 1200px;
+      height: 90vh;
+      overflow: hidden;
+      border-radius: 24px;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+      background-color: white;
+    }
+
+    .left-panel {
+      flex: 1;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      padding: 2rem;
+    }
+
+    .logo {
+      font-size: 2.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .logo-icon {
+      margin-right: 10px;
+      font-size: 2.8rem;
+    }
+
+    .progress-container {
+      width: 80%;
+      margin-bottom: 2rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background-color: rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      width: 60%;
+      background-color: white;
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+
+    .progress-text {
+      text-align: right;
+      font-size: 0.9rem;
+      margin-top: 5px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .page-title {
+      font-size: 1.8rem;
+      text-align: center;
+      margin-bottom: 1rem;
+      font-weight: 300;
+    }
+
+    .page-description {
+      text-align: center;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+
+    .right-panel {
+      flex: 1;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background-color: white;
+    }
+
+    .form-container {
+      width: 100%;
+      max-width: 500px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+
+    .form-title {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: var(--primary-dark);
+    }
+
+    .form-subtitle {
+      font-size: 1.1rem;
+      color: var(--gray);
+      margin-bottom: 2rem;
+    }
+
+    label {
+      font-weight: 500;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-bottom: 1.2rem;
+    }
+
+    .radio-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .radio-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: normal;
+      cursor: pointer;
+    }
+
+    .radio-group input {
+      margin-right: 10px;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+    }
+
+    .btn {
+      padding: 12px 30px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .btn-previous {
+      background-color: var(--light);
+      color: var(--dark);
+    }
+
+    .btn-previous:hover {
+      background-color: #e9ecef;
+    }
+
+    .btn-next {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-next:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(140, 179, 105, 0.3);
+    }
+
+    /* Hide scrollbar for cleaner look (optional) */
+    .form-container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .form-container::-webkit-scrollbar-thumb {
+      background-color: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="left-panel">
+      <div class="logo">
+        <span class="logo-icon">🏠</span> FlatmateMatch
+      </div>
+      <div class="progress-container">
+        <div class="progress-bar">
+          <div class="progress"></div>
+        </div>
+        <div class="progress-text">Step 6 of 10</div>
+      </div>
+      <h2 class="page-title">Lifestyle & Daily Habits</h2>
+      <p class="page-description">Your habits help us find compatible roommates.</p>
+    </div>
+
+    <div class="right-panel">
+      <div class="form-container">
+        <h1 class="form-title">Tell us about your Lifestyle</h1>
+        <p class="form-subtitle">This information helps us find suitable matches.</p>
+
+        <form method="POST">
+          {% if error %}
+            <div class="error">{{ error }}</div>
+          {% endif %}
+
+          <label for="age">How old are you?</label>
+          <input type="number" name="age" id="age" min="18" required>
+
+          <label>What are your sleeping habits?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="sleep" value="Early Bird" required> Early Bird</label>
+            <label><input type="radio" name="sleep" value="Night Owl"> Night Owl</label>
+            <label><input type="radio" name="sleep" value="Flexible"> Flexible</label>
+          </div>
+
+          <label>Do you smoke?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="smoke" value="Yes" required> Yes</label>
+            <label><input type="radio" name="smoke" value="No"> No</label>
+            <label><input type="radio" name="smoke" value="Occasionally"> Occasionally</label>
+          </div>
+
+          <label>Are you okay with a roommate who smokes?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="roommate_smoke" value="Yes" required> Yes</label>
+            <label><input type="radio" name="roommate_smoke" value="No"> No</label>
+            <label><input type="radio" name="roommate_smoke" value="Occasionally is fine"> Occasionally is fine</label>
+          </div>
+
+          <label>Do you drink alcohol?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="drink" value="Yes" required> Yes</label>
+            <label><input type="radio" name="drink" value="No"> No</label>
+            <label><input type="radio" name="drink" value="Occasionally"> Occasionally</label>
+          </div>
+
+          <label>Are you okay with a roommate who drinks?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="roommate_drink" value="Yes" required> Yes</label>
+            <label><input type="radio" name="roommate_drink" value="No"> No</label>
+            <label><input type="radio" name="roommate_drink" value="Occasionally is fine"> Occasionally is fine</label>
+          </div>
+
+          <label>How often do you cook at home?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="cook" value="Rarely" required> Rarely (Order food mostly)</label>
+            <label><input type="radio" name="cook" value="Sometimes"> Sometimes (Cook occasionally)</label>
+            <label><input type="radio" name="cook" value="Regularly"> Regularly (Cook most of my meals)</label>
+          </div>
+
+          <label>What type of food do you prefer?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="food_pref" value="Vegetarian" required> Vegetarian</label>
+            <label><input type="radio" name="food_pref" value="Non-Vegetarian"> Non-Vegetarian</label>
+            <label><input type="radio" name="food_pref" value="Vegan"> Vegan</label>
+            <label><input type="radio" name="food_pref" value="Eggetarian"> Eggetarian</label>
+            <label><input type="radio" name="food_pref" value="No preference"> No preference</label>
+          </div>
+
+          <label>Are you okay with a roommate who eats non-veg?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="roommate_food" value="Yes" required> Yes</label>
+            <label><input type="radio" name="roommate_food" value="No"> No</label>
+          </div>
+
+          <div class="navigation">
+            <a href="{{ url_for('location_preferences') }}" class="btn btn-previous">Previous</a>
+            <button type="submit" class="btn btn-next">Next</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

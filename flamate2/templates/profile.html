@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ username }}'s Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center p-6">
+
+    <div class="bg-white shadow-lg rounded-lg p-6 w-full max-w-xl">
+        <h2 class="text-2xl font-bold mb-4 text-center">Welcome, {{ username }}</h2>
+
+        <div class="flex flex-col items-center mb-4">
+            <img src="{{ url_for('static', filename='uploads/' + user_data['profile_photo']) }}" alt="Profile Photo" class="w-32 h-32 rounded-full object-cover mb-4">
+            <p><strong>Name:</strong> {{ user_data['name'] }}</p>
+            <p><strong>Location:</strong> {{ user_data['location'] }}</p>
+        </div>
+
+        {% if username != current_user %}
+            {% if is_friend %}
+                <p class="text-green-600 font-semibold text-center">You are friends with this user.</p>
+            {% elif has_sent_request %}
+                <p class="text-yellow-600 font-semibold text-center">Friend request sent. Awaiting response.</p>
+            {% else %}
+                <p class="mb-4 text-center">Swipe the profile card right to send a friend request, swipe left to reject.</p>
+
+                <div id="swipeCard" class="bg-gray-200 p-6 rounded-lg shadow-lg cursor-pointer w-64 mx-auto select-none">
+                    <img src="{{ url_for('static', filename='uploads/' + user_data['profile_photo']) }}" alt="Profile Photo" class="w-32 h-32 rounded-full object-cover mx-auto mb-4">
+                    <h3 class="text-xl font-bold text-center">{{ user_data['name'] }}</h3>
+                    <p class="text-center text-gray-600">{{ user_data['location'] }}</p>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="mt-6">
+                <h3 class="text-xl font-semibold mb-2">Your Friend Requests:</h3>
+                {% if user_data['requests'] %}
+                    <ul class="list-disc list-inside">
+                        {% for req in user_data['requests'] %}
+                            <li class="flex justify-between items-center">
+                                {{ req }}
+                                <a href="{{ url_for('accept_request', from_user=req) }}" class="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600">
+                                    Accept
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-gray-600">No friend requests.</p>
+                {% endif %}
+
+                <h3 class="text-xl font-semibold mt-4 mb-2">Your Friends:</h3>
+                {% if user_data['friends'] %}
+                    <ul class="list-disc list-inside">
+                        {% for friend in user_data['friends'] %}
+                            <li>{{ friend }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-gray-600">You have no friends yet.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <hr class="my-6">
+
+        <h3 class="text-xl font-semibold mb-2">Suggested Friends</h3>
+        <ul class="space-y-2">
+            {% for user, data in users.items() %}
+                {% if user != current_user and user not in user_data['friends'] and user not in user_data['requests'] %}
+                    <li class="flex justify-between items-center bg-gray-50 p-2 rounded">
+                        {{ user }}
+                        <a href="{{ url_for('profile', username=user) }}" class="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600">
+                            View Profile
+                        </a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+
+        <div class="text-center mt-6">
+            <a href="{{ url_for('dashboard') }}" class="bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-800">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Like Sent Popup -->
+    <div id="likePopup" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white p-6 rounded-lg shadow-lg text-center w-96">
+            <h2 class="text-2xl font-bold text-green-600 mb-4">Like Sent!</h2>
+
+            <div class="flex justify-center items-center space-x-4 mb-4">
+                <div class="flex flex-col items-center">
+                    <img src="{{ url_for('static', filename='uploads/' + users[current_user]['profile_photo']) }}" alt="Your Photo" class="w-20 h-20 rounded-full object-cover mb-1">
+                    <p class="text-sm font-semibold">{{ users[current_user]['name'] }}</p>
+                </div>
+                <div class="flex flex-col items-center">
+                    <img src="{{ url_for('static', filename='uploads/' + user_data['profile_photo']) }}" alt="Liked User Photo" class="w-20 h-20 rounded-full object-cover mb-1">
+                    <p class="text-sm font-semibold">{{ user_data['name'] }}</p>
+                </div>
+            </div>
+
+            <p class="mb-4">Your like has been sent to <strong>{{ user_data['name'] }}</strong>!</p>
+            
+            <button onclick="closePopup()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">OK</button>
+        </div>
+    </div>
+
+    <script>
+    let startX = 0;
+    let isDragging = false;
+
+    const swipeCard = document.getElementById('swipeCard');
+
+    if (swipeCard) {
+        swipeCard.addEventListener('mousedown', (e) => {
+            startX = e.clientX;
+            isDragging = true;
+        });
+
+        document.addEventListener('mouseup', (e) => {
+            if (!isDragging) return;
+
+            const endX = e.clientX;
+            const diffX = endX - startX;
+
+            if (diffX > 100) {
+                swipeRight();
+            } else if (diffX < -100) {
+                swipeLeft();
+            }
+
+            isDragging = false;
+        });
+    }
+
+    function swipeRight() {
+        fetch('/send_request_ajax/{{ username }}', { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'request_sent') {
+                    showPopup();
+                }
+            });
+    }
+
+    function swipeLeft() {
+        alert('Rejected. No friend request sent.');
+    }
+
+    function showPopup() {
+        document.getElementById('likePopup').classList.remove('hidden');
+    }
+
+    function closePopup() {
+        document.getElementById('likePopup').classList.add('hidden');
+        location.reload();
+    }
+    </script>
+
+</body>
+</html>

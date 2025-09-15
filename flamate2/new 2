@@ -1,0 +1,182 @@
+from flask import Flask, render_template, request, redirect, session, url_for, flash, jsonify
+from werkzeug.utils import secure_filename
+import os, json, csv
+from datetime import datetime
+
+app = Flask(__name__)
+app.secret_key = 'flatmate_secret'
+UPLOAD_FOLDER = 'static/uploads'
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+
+USER_DB = 'users.json'
+LOGIN_LOG = 'login_logs.csv'
+
+# ✅ Add this global variable to store messages in memory
+all_messages = {}
+
+if not os.path.exists(USER_DB):
+    with open(USER_DB, 'w') as f:
+        json.dump({}, f)
+
+if not os.path.exists(LOGIN_LOG):
+    with open(LOGIN_LOG, 'w', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow(['Username', 'Login Time'])
+
+def load_users():
+    with open(USER_DB, 'r') as f:
+        return json.load(f)
+
+def save_users(users):
+    with open(USER_DB, 'w') as f:
+        json.dump(users, f)
+
+def log_login(username):
+    with open(LOGIN_LOG, 'a', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow([username, datetime.now().strftime('%Y-%m-%d %H:%M:%S')])
+
+@app.route('/')
+def home():
+    return render_template('home.html')
+
+@app.route('/signup', methods=['GET', 'POST'])
+def signup():
+    if request.method == 'POST':
+        data = request.form
+        files = request.files
+
+        username = data['username']
+        password = data['password']
+        confirm_password = data['confirm_password']
+
+        if password != confirm_password:
+            return 'Passwords do not match!'
+
+        profile_photo = files['profile_photo']
+        cover_photo = files['cover_photo']
+        flat_photos = request.files.getlist('flat_photos')
+
+        users = load_users()
+        if username in users:
+            return 'Username already exists!'
+
+        profile_filename = secure_filename(profile_photo.filename)
+        profile_photo.save(os.path.join(app.config['UPLOAD_FOLDER'], profile_filename))
+
+        cover_filename = secure_filename(cover_photo.filename)
+        cover_photo.save(os.path.join(app.config['UPLOAD_FOLDER'], cover_filename))
+
+        flat_filenames = []
+        for photo in flat_photos:
+            fname = secure_filename(photo.filename)
+            photo.save(os.path.join(app.config['UPLOAD_FOLDER'], fname))
+            flat_filenames.append(fname)
+
+        users[username] = {
+            'password': password,
+            'profile_photo': profile_filename,
+            'cover_photo': cover_filename,
+            'flat_photos': flat_filenames,
+            'location': data['location'],
+            'name': data['name'],
+            'friends': [],
+            'requests': [],
+            'messages': []
+        }
+        save_users(users)
+        return redirect('/login')
+
+    return render_template('signup.html')
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        username = request.form['username']
+        password = request.form['password']
+        users = load_users()
+
+        if username in users and users[username]['password'] == password:
+            session['user'] = username
+            log_login(username)
+            return redirect('/dashboard')
+        else:
+            return 'Invalid credentials!'
+    return render_template('login.html')
+
+@app.route('/dashboard')
+def dashboard():
+    if 'user' not in session:
+        return redirect('/login')
+    users = load_users()
+    current_user = session['user']
+    user_data = users[current_user]
+    return render_template('dashboard.html', user=current_user, data=user_data, users=users)
+
+@app.route('/send_request/<to_user>')
+def send_request(to_user):
+    users = load_users()
+    current_user = session['user']
+    if current_user not in users[to_user]['requests']:
+        users[to_user]['requests'].append(current_user)
+        save_users(users)
+    return redirect('/dashboard')
+
+@app.route('/accept_request/<from_user>')
+def accept_request(from_user):
+    users = load_users()
+    current_user = session['user']
+    if from_user in users[current_user]['requests']:
+        users[current_user]['requests'].remove(from_user)
+        users[current_user]['friends'].append(from_user)
+        users[from_user]['friends'].append(current_user)
+        save_users(users)
+    return redirect('/dashboard')
+
+@app.route('/get_messages')
+def get_messages():
+    if 'user' not in session:
+        return jsonify([])
+
+    current_user = session['user']
+    to_user = request.args.get('to_user')
+    if not to_user:
+        return jsonify([])
+
+    key = tuple(sorted([current_user, to_user]))
+    messages = all_messages.get(key, [])
+    return jsonify(messages)
+
+@app.route('/send_message', methods=['POST'])
+def send_message():
+    if 'user' not in session:
+        return 'Unauthorized', 401
+
+    from_user = session['user']
+    to_user = request.form.get('to_user')
+    message = request.form.get('message')
+
+    if not to_user or not message:
+        return 'Bad Request', 400
+
+    key = tuple(sorted([from_user, to_user]))
+    if key not in all_messages:
+        all_messages[key] = []
+
+    all_messages[key].append({
+        'from': from_user,
+        'to': to_user,
+        'text': message,
+        'time': datetime.now().strftime('%I:%M %p')
+    })
+
+    return 'OK'
+
+@app.route('/logout')
+def logout():
+    session.pop('user', None)
+    return redirect('/')
+
+if __name__ == '__main__':
+    app.run(debug=True)

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FlatmateMatch - Work Routine</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --primary: #8CB369;
+      --primary-dark: #5F8D4E;
+      --secondary: #EAF4DE;
+      --light: #F8F9FA;
+      --dark: #2C3E2E;
+      --gray: #6C757D;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f5f7f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--dark);
+    }
+
+    .container {
+      display: flex;
+      width: 90%;
+      max-width: 1200px;
+      height: 90vh;
+      overflow: hidden;
+      border-radius: 24px;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+      background-color: white;
+    }
+
+    .left-panel {
+      flex: 1;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      padding: 2rem;
+    }
+
+    .logo {
+      font-size: 2.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .logo-icon {
+      margin-right: 10px;
+      font-size: 2.8rem;
+    }
+
+    .progress-container {
+      width: 80%;
+      margin-bottom: 2rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background-color: rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      width: 90%;
+      background-color: white;
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+
+    .progress-text {
+      text-align: right;
+      font-size: 0.9rem;
+      margin-top: 5px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .page-title {
+      font-size: 1.8rem;
+      text-align: center;
+      margin-bottom: 1rem;
+      font-weight: 300;
+    }
+
+    .page-description {
+      text-align: center;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+
+    .right-panel {
+      flex: 1;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background-color: white;
+    }
+
+    .form-container {
+      width: 100%;
+      max-width: 500px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+
+    .form-title {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: var(--primary-dark);
+    }
+
+    .form-subtitle {
+      font-size: 1.1rem;
+      color: var(--gray);
+      margin-bottom: 2rem;
+    }
+
+    label {
+      font-weight: 500;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-bottom: 1.2rem;
+    }
+
+    .radio-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .radio-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: normal;
+      cursor: pointer;
+    }
+
+    .radio-group input {
+      margin-right: 10px;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+    }
+
+    .btn {
+      padding: 12px 30px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .btn-previous {
+      background-color: var(--light);
+      color: var(--dark);
+    }
+
+    .btn-previous:hover {
+      background-color: #e9ecef;
+    }
+
+    .btn-next {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-next:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(140, 179, 105, 0.3);
+    }
+
+    .form-container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .form-container::-webkit-scrollbar-thumb {
+      background-color: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="left-panel">
+      <div class="logo">
+        <span class="logo-icon">🏠</span> FlatmateMatch
+      </div>
+      <div class="progress-container">
+        <div class="progress-bar">
+          <div class="progress"></div>
+        </div>
+        <div class="progress-text">Step 9 of 10</div>
+      </div>
+      <h2 class="page-title">Work & Daily Routine</h2>
+      <p class="page-description">Tell us about your work schedule and environment needs.</p>
+    </div>
+
+    <div class="right-panel">
+      <div class="form-container">
+        <h1 class="form-title">Your Work Routine</h1>
+        <p class="form-subtitle">This information helps us match your lifestyle with suitable roommates.</p>
+
+        <form method="POST">
+          {% if error %}
+            <div class="error">{{ error }}</div>
+          {% endif %}
+
+          <label>What is your profession?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="profession" value="Student" required> Student</label>
+            <label><input type="radio" name="profession" value="Working Professional"> Working Professional</label>
+            <label><input type="radio" name="profession" value="Freelancer"> Freelancer</label>
+            <label><input type="radio" name="profession" value="Other"> Other</label>
+          </div>
+
+          <label>Please specify your profession</label>
+          <input type="text" name="profession_detail" placeholder="e.g. Software Engineer, Designer">
+
+          <label>What is your daily schedule like?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="schedule" value="Work from home" required> Work from home</label>
+            <label><input type="radio" name="schedule" value="Work from office"> Work from office</label>
+            <label><input type="radio" name="schedule" value="Flexible"> Flexible</label>
+          </div>
+
+          <label>Do you need a quiet environment for work/study?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="quiet_env" value="Yes" required> Yes, always</label>
+            <label><input type="radio" name="quiet_env" value="Sometimes"> Sometimes</label>
+            <label><input type="radio" name="quiet_env" value="No"> Not necessary</label>
+          </div>
+
+          <div class="navigation">
+            <a href="{{ url_for('social_preferences') }}" class="btn btn-previous">Previous</a>
+            <button type="submit" class="btn btn-next">Next</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
